@@ -44,7 +44,10 @@ function CardPage() {
   return (
     <main className="mx-auto max-w-xl px-4 py-8">
       <Link to="/" className="text-sm text-primary">← All cards</Link>
-      <h1 className="mt-2 text-2xl font-bold">{head.company} · {head.role}</h1>
+      <h1 className="mt-2 flex flex-wrap items-center gap-2 text-2xl font-bold">
+        {head.company} · {head.role}
+        {rows.every((r) => r.is_sample) && <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold tracking-wide text-muted-foreground">SAMPLE</span>}
+      </h1>
       <div className="mt-1">
         <Written date={head.created_at} />
         <span className="text-sm text-muted-foreground"> · {rows.length} {rows.length === 1 ? "answer" : "answers"}</span>
@@ -89,7 +92,6 @@ function CardPage() {
           </div>
         </Section>
       </div>
-      {head.is_sample && <p className="mt-4 text-center text-xs text-muted-foreground">Sample data for the demo.</p>}
       <Footer />
     </main>
   );

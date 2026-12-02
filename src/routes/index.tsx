@@ -41,12 +41,14 @@ function Home() {
               params={{ key: c.key }}
               className="block rounded-xl border bg-card p-4 shadow-xs transition hover:border-primary"
             >
-              <div className="font-semibold">{c.company} · {c.role}</div>
+              <div className="flex items-center gap-2">
+                <span className="min-w-0 truncate font-semibold">{c.company} · {c.role}</span>
+                {c.sample && <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold tracking-wide text-muted-foreground">SAMPLE</span>}
+              </div>
               <div className="mt-1 flex flex-wrap items-center gap-x-2">
                 <Written date={c.newest} />
                 <span className="text-sm text-muted-foreground">
                   · {c.answers} {c.answers === 1 ? "answer" : "answers"}
-                  {c.sample && " · sample data"}
                 </span>
               </div>
             </Link>

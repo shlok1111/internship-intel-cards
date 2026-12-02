@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstTwoWeeks, prepSplit, pulseError, topJudged, writtenLabel, type PulseRow } from "@/lib/cards";
+import { firstTwoWeeks, prepSplit, pulseError, topJudged, writtenLabel, type PulseInput, type PulseRow } from "@/lib/cards";
 
 const row = (p: Partial<PulseRow>): PulseRow => ({
   id: "x", card_key: "a|b", company: "A", role: "B", judged_on: [], first_two_weeks: [],
@@ -33,11 +33,13 @@ describe("Fresh Intel Card rules", () => {
     expect(writtenLabel(new Date("2026-06-10T00:00:00Z"), now)).toEqual({ text: "Written June 2026", old: false });
   });
   it("story 5: empty answer is refused and named", () => {
-    const base = { company: "HUL", role: "Marketing", judged_on: ["X"], first_two_weeks: ["Y"], prep_needed: ["Excel"], prep_not_needed: [] };
+    const base: PulseInput = { company: "HUL", role: "Marketing", judged_on: ["Communication"], first_two_weeks: ["Y"], prep_needed: ["Excel"], prep_not_needed: [] };
     expect(pulseError(base)).toBeNull();
-    expect(pulseError({ ...base, judged_on: [""] })).toMatch(/Question 1/);
+    expect(pulseError({ ...base, judged_on: [] })).toMatch(/Question 1/);
     expect(pulseError({ ...base, first_two_weeks: [] })).toMatch(/Question 2/);
     expect(pulseError({ ...base, prep_needed: [] })).toMatch(/Question 3/);
     expect(pulseError({ ...base, first_two_weeks: ["mail me at a@b.com"] })).toMatch(/emails/);
+    expect(pulseError({ ...base, first_two_weeks: ["a", "b", "c", "d"] })).toMatch(/up to 3/);
+    expect(pulseError({ ...base, judged_on: ["Charm" as "Other"] })).not.toBeNull();
   });
 });

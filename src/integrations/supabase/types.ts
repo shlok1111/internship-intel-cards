@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      pulse_answers: {
+        Row: {
+          card_key: string | null
+          company: string
+          created_at: string
+          first_two_weeks: string[]
+          id: string
+          is_sample: boolean
+          judged_on: string[]
+          prep_needed: string[]
+          prep_not_needed: string[]
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_key?: never
+          company: string
+          created_at?: string
+          first_two_weeks?: string[]
+          id?: string
+          is_sample?: boolean
+          judged_on?: string[]
+          prep_needed?: string[]
+          prep_not_needed?: string[]
+          role: string
+        }
+        Update: {
+          card_key?: never
+          company?: string
+          created_at?: string
+          first_two_weeks?: string[]
+          id?: string
+          is_sample?: boolean
+          judged_on?: string[]
+          prep_needed?: string[]
+          prep_not_needed?: string[]
+          role?: string
+        }
+        Relationships: []
+      }
       pulse_responses: {
         Row: {
           card_key: string

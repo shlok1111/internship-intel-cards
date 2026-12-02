@@ -3,14 +3,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { submitPulse } from "@/lib/cards.functions";
-import { pulseError } from "@/lib/cards";
+import { JUDGED_CHOICES, pulseError } from "@/lib/cards";
 
 export const Route = createFileRoute("/pulse")({
   head: () => ({ meta: [{ title: "Senior Pulse – Day Zero" }, { name: "description", content: "3 questions for seniors who just finished their SIP." }] }),
   component: Pulse,
 });
 
-const JUDGED = ["Project delivery", "Excel modelling", "Presentation to leadership", "Structured problem solving", "Stakeholder management", "Ownership"];
 const PREP = ["Excel", "PowerPoint", "SQL", "Python", "FactSet", "Case frameworks"];
 
 const input = "w-full rounded-lg border bg-card px-3 py-2 text-sm outline-hidden focus:border-primary";
@@ -18,9 +17,8 @@ const input = "w-full rounded-lg border bg-card px-3 py-2 text-sm outline-hidden
 function Pulse() {
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
-  const [judged, setJudged] = useState<string[]>([]);
-  const [customJudged, setCustomJudged] = useState("");
-  const [tasks, setTasks] = useState(["", "", ""]);
+  const [judged, setJudged] = useState<(typeof JUDGED_CHOICES)[number][]>([]);
+    const [tasks, setTasks] = useState(["", "", ""]);
   const [prep, setPrep] = useState<Record<string, "needed" | "not" | undefined>>({});
   const [customPrep, setCustomPrep] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -37,8 +35,8 @@ function Pulse() {
     onError: () => setErr("Couldn't save. Please try again."),
   });
 
-  const toggleJudged = (j: string) =>
-    setJudged((s) => (s.includes(j) ? s.filter((x) => x !== j) : s.length >= 5 ? s : [...s, j]));
+  const toggleJudged = (j: (typeof JUDGED_CHOICES)[number]) =>
+    setJudged((s) => (s.includes(j) ? s.filter((x) => x !== j) : [...s, j]));
   const prepItems = [...PREP, ...Object.keys(prep).filter((k) => !PREP.includes(k))];
 
   const submit = (e: React.FormEvent) => {
@@ -72,29 +70,24 @@ function Pulse() {
         </div>
 
         <fieldset>
-          <legend className="font-semibold">1. What were you judged on? <span className="text-sm font-normal text-muted-foreground">(up to 5)</span></legend>
+          <legend className="font-semibold">1. What were you judged on? <span className="text-sm font-normal text-muted-foreground">(pick all that apply)</span></legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {[...JUDGED, ...judged.filter((j) => !JUDGED.includes(j))].map((j) => (
+            {JUDGED_CHOICES.map((j) => (
               <button type="button" key={j} onClick={() => toggleJudged(j)} aria-pressed={judged.includes(j)}
                 className={`rounded-full border px-3 py-1 text-sm ${judged.includes(j) ? "border-primary bg-primary text-primary-foreground" : "bg-card"}`}>
                 {j}
               </button>
             ))}
           </div>
-          <div className="mt-2 flex gap-2">
-            <input className={input} value={customJudged} onChange={(e) => setCustomJudged(e.target.value)} maxLength={120} placeholder="Add your own" aria-label="Add your own judged-on item" />
-            <button type="button" className="rounded-lg border px-3 text-sm" onClick={() => { const v = customJudged.trim(); if (v && !judged.includes(v) && judged.length < 5) setJudged([...judged, v]); setCustomJudged(""); }}>Add</button>
-          </div>
         </fieldset>
 
         <fieldset>
-          <legend className="font-semibold">2. What did you do in your first 2 weeks?</legend>
+          <legend className="font-semibold">2. What did you do in your first 2 weeks? <span className="text-sm font-normal text-muted-foreground">(up to 3 short tasks)</span></legend>
           <div className="mt-2 space-y-2">
             {tasks.map((t, i) => (
               <input key={i} className={input} value={t} maxLength={120} aria-label={`Task ${i + 1}`} placeholder={`Task ${i + 1}`}
                 onChange={(e) => setTasks(tasks.map((x, j) => (j === i ? e.target.value : x)))} />
             ))}
-            {tasks.length < 5 && <button type="button" className="text-sm text-primary" onClick={() => setTasks([...tasks, ""])}>+ Add a task</button>}
           </div>
         </fieldset>
 

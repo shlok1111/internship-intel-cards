@@ -5,7 +5,7 @@ import { cardKey, pulseSchema, type PulseRow } from "./cards";
 
 export const listCards = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await (await import("@/integrations/supabase/client.server")).supabaseAdmin
-    .from("pulse_responses")
+    .from("pulse_answers")
     .select("card_key, company, role, is_sample, created_at")
     .order("created_at", { ascending: false })
     .limit(2000);
@@ -23,7 +23,7 @@ export const getCard = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ key: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {
     const { data: rows, error } = await (await import("@/integrations/supabase/client.server")).supabaseAdmin
-      .from("pulse_responses")
+      .from("pulse_answers")
       .select("id, card_key, company, role, judged_on, first_two_weeks, prep_needed, prep_not_needed, is_sample, created_at")
       .eq("card_key", data.key)
       .order("created_at", { ascending: false });
@@ -37,10 +37,9 @@ export const submitPulse = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const key = cardKey(data.company, data.role);
-    const existing = await supabaseAdmin.from("pulse_responses").select("company, role").eq("card_key", key).limit(1);
+    const existing = await supabaseAdmin.from("pulse_answers").select("company, role").eq("card_key", key).limit(1);
     const first = existing.data?.[0];
-    const { error } = await supabaseAdmin.from("pulse_responses").insert({
-      card_key: key,
+    const { error } = await supabaseAdmin.from("pulse_answers").insert({
       company: first?.company ?? data.company,
       role: first?.role ?? data.role,
       judged_on: data.judged_on,

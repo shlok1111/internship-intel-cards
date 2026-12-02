@@ -13,8 +13,14 @@ export type PulseRow = {
   created_at: string;
 };
 
+export const JUDGED_CHOICES = [
+  "Project delivery", "Communication", "Meeting deadlines", "Visibility / speaking up",
+  "Problem-solving", "Relationship with manager", "Tools / technical skills", "Other",
+] as const;
+
+/** Must match the database's generated card_key: lower(trim(company)) | lower(trim(role)). */
 export const cardKey = (company: string, role: string) =>
-  `${company.trim().toLowerCase().replace(/\s+/g, " ")}|${role.trim().toLowerCase().replace(/\s+/g, " ")}`;
+  `${company.trim().toLowerCase()}|${role.trim().toLowerCase()}`;
 
 const norm = (s: string) => s.trim().toLowerCase();
 
@@ -93,10 +99,14 @@ const list = (field: string, max: number) =>
 
 export const pulseSchema = z
   .object({
-    company: safeText(80).describe("Company"),
+    company: safeText(80),
     role: safeText(80),
-    judged_on: list("Question 1 (What were you judged on?)", 5),
-    first_two_weeks: list("Question 2 (What did you do in your first 2 weeks?)", 5),
+    judged_on: z
+      .array(z.enum(JUDGED_CHOICES))
+      .min(1, "Question 1 (What were you judged on?) is empty.")
+      .max(JUDGED_CHOICES.length)
+      .transform((a) => [...new Set(a)]),
+    first_two_weeks: list("Question 2 (What did you do in your first 2 weeks?)", 3),
     prep_needed: z.array(z.string().trim().max(120)).transform((a) => a.filter(Boolean)).pipe(z.array(safeText(120)).max(10)),
     prep_not_needed: z.array(z.string().trim().max(120)).transform((a) => a.filter(Boolean)).pipe(z.array(safeText(120)).max(10)),
   })
