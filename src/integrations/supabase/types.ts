@@ -14,7 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      pulse_responses: {
+        Row: {
+          card_key: string
+          company: string
+          created_at: string
+          first_two_weeks: string[]
+          id: string
+          is_sample: boolean
+          judged_on: string[]
+          prep_needed: string[]
+          prep_not_needed: string[]
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_key: string
+          company: string
+          created_at?: string
+          first_two_weeks?: string[]
+          id?: string
+          is_sample?: boolean
+          judged_on?: string[]
+          prep_needed?: string[]
+          prep_not_needed?: string[]
+          role: string
+        }
+        Update: {
+          card_key?: string
+          company?: string
+          created_at?: string
+          first_two_weeks?: string[]
+          id?: string
+          is_sample?: boolean
+          judged_on?: string[]
+          prep_needed?: string[]
+          prep_not_needed?: string[]
+          role?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

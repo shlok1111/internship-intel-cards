@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { firstTwoWeeks, prepSplit, pulseError, topJudged, writtenLabel, type PulseRow } from "@/lib/cards";
+
+const row = (p: Partial<PulseRow>): PulseRow => ({
+  id: "x", card_key: "a|b", company: "A", role: "B", judged_on: [], first_two_weeks: [],
+  prep_needed: [], prep_not_needed: [], is_sample: false, created_at: "2026-11-01T00:00:00Z", ...p,
+});
+
+describe("Fresh Intel Card rules", () => {
+  it("story 1: top 3 judged-on with 'x of n' counts", () => {
+    const rows = [
+      row({ judged_on: ["Project delivery", "Excel", "Comms", "Ownership"] }),
+      row({ judged_on: ["project delivery", "Excel", "Speed"] }),
+    ];
+    const t = topJudged(rows);
+    expect(t).toHaveLength(3);
+    expect(t.map((x) => x.text)).toContain("Project delivery – 2 of 2");
+    expect(t.map((x) => x.text)).toContain("Excel – 2 of 2");
+  });
+  it("story 2: first 2 weeks lists tasks from all answers", () => {
+    const tasks = firstTwoWeeks([row({ first_two_weeks: ["A", "B"] }), row({ first_two_weeks: ["C"] })]);
+    expect(tasks.map((t) => t.task).sort()).toEqual(["A", "B", "C"]);
+    expect(tasks.every((t) => t.date)).toBe(true);
+  });
+  it("story 3: Excel needed (1), FactSet not needed (1)", () => {
+    const p = prepSplit([row({ prep_needed: ["Excel"], prep_not_needed: ["FactSet"] })]);
+    expect(p.needed).toEqual([{ label: "Excel", count: 1 }]);
+    expect(p.notNeeded).toEqual([{ label: "FactSet", count: 1 }]);
+  });
+  it("story 4: OLD only when newest answer is over 12 months old", () => {
+    const now = new Date("2026-12-02T00:00:00Z");
+    expect(writtenLabel(new Date("2025-05-10T00:00:00Z"), now)).toEqual({ text: "Written May 2025", old: true });
+    expect(writtenLabel(new Date("2026-06-10T00:00:00Z"), now)).toEqual({ text: "Written June 2026", old: false });
+  });
+  it("story 5: empty answer is refused and named", () => {
+    const base = { company: "HUL", role: "Marketing", judged_on: ["X"], first_two_weeks: ["Y"], prep_needed: ["Excel"], prep_not_needed: [] };
+    expect(pulseError(base)).toBeNull();
+    expect(pulseError({ ...base, judged_on: [""] })).toMatch(/Question 1/);
+    expect(pulseError({ ...base, first_two_weeks: [] })).toMatch(/Question 2/);
+    expect(pulseError({ ...base, prep_needed: [] })).toMatch(/Question 3/);
+    expect(pulseError({ ...base, first_two_weeks: ["mail me at a@b.com"] })).toMatch(/emails/);
+  });
+});

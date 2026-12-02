@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Day Zero rules
+- Cards are computed from `pulse_responses` grouped by `card_key` (normalised company|role); no separate cards table. Why: card always matches its answers and date.
+- Writes only through `submitPulse` server function (zod `pulseSchema` in src/lib/cards.ts); anon has SELECT only. Why: block identifiers and enforce limits server-side.
+- Card rules live in src/lib/cards.ts with tests in src/test/cards.test.ts. Why: each story's "Then" is a test.

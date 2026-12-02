@@ -1,0 +1,54 @@
+import { createServerFn } from "@tanstack/react-start";
+import { notFound } from "@tanstack/react-router";
+import { z } from "zod";
+import { cardKey, pulseSchema, type PulseRow } from "./cards";
+import { publicClient } from "./supabase-public.server";
+
+export const listCards = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await publicClient()
+    .from("pulse_responses")
+    .select("card_key, company, role, is_sample, created_at")
+    .order("created_at", { ascending: false })
+    .limit(2000);
+  if (error) throw new Error("Could not load cards");
+  const map = new Map<string, { key: string; company: string; role: string; newest: string; answers: number; sample: boolean }>();
+  for (const r of data) {
+    const e = map.get(r.card_key);
+    if (e) { e.answers++; e.sample = e.sample && r.is_sample; }
+    else map.set(r.card_key, { key: r.card_key, company: r.company, role: r.role, newest: r.created_at, answers: 1, sample: r.is_sample });
+  }
+  return [...map.values()];
+});
+
+export const getCard = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ key: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data }) => {
+    const { data: rows, error } = await publicClient()
+      .from("pulse_responses")
+      .select("*")
+      .eq("card_key", data.key)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error("Could not load card");
+    if (!rows.length) throw notFound();
+    return rows as PulseRow[];
+  });
+
+export const submitPulse = createServerFn({ method: "POST" })
+  .inputValidator((d) => pulseSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const key = cardKey(data.company, data.role);
+    const existing = await supabaseAdmin.from("pulse_responses").select("company, role").eq("card_key", key).limit(1);
+    const first = existing.data?.[0];
+    const { error } = await supabaseAdmin.from("pulse_responses").insert({
+      card_key: key,
+      company: first?.company ?? data.company,
+      role: first?.role ?? data.role,
+      judged_on: data.judged_on,
+      first_two_weeks: data.first_two_weeks,
+      prep_needed: data.prep_needed,
+      prep_not_needed: data.prep_not_needed,
+    });
+    if (error) throw new Error("Could not save your answer");
+    return { key };
+  });

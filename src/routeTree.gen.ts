@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PulseRouteImport } from './routes/pulse'
+import { Route as CardKeyRouteImport } from './routes/card.$key'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PulseRoute = PulseRouteImport.update({
+  id: '/pulse',
+  path: '/pulse',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CardKeyRoute = CardKeyRouteImport.update({
+  id: '/card/$key',
+  path: '/card/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/pulse': typeof PulseRoute
+  '/card/$key': typeof CardKeyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/pulse': typeof PulseRoute
+  '/card/$key': typeof CardKeyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/pulse': typeof PulseRoute
+  '/card/$key': typeof CardKeyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/pulse' | '/card/$key'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/pulse' | '/card/$key'
+  id: '__root__' | '/' | '/pulse' | '/card/$key'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PulseRoute: typeof PulseRoute
+  CardKeyRoute: typeof CardKeyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pulse': {
+      id: '/pulse'
+      path: '/pulse'
+      fullPath: '/pulse'
+      preLoaderRoute: typeof PulseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/card/$key': {
+      id: '/card/$key'
+      path: '/card/$key'
+      fullPath: '/card/$key'
+      preLoaderRoute: typeof CardKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PulseRoute: PulseRoute,
+  CardKeyRoute: CardKeyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

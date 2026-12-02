@@ -1,32 +1,23 @@
 # Day Zero – Fresh Intel Cards (MVP)
 
 ## Pages
-1. **Home (/)** – short intro ("Know what your company will judge you on"), then a list of Fresh Intel Cards (company + role), newest first. Button: "Finished your SIP? Add to Senior Pulse".
+1. **Home (/)** – one-line intro, list of cards (company + role, "Written <Month Year>", red OLD if old), newest first. Button: "Finished your SIP? Add to Senior Pulse".
 2. **Card page (/card/:id)** – one Fresh Intel Card in full.
-3. **Senior Pulse form (/pulse)** – 3 questions for second-years.
+3. **Senior Pulse form (/pulse)** – pick/type company + role, then 3 questions.
 
-## Fresh Intel Card shows
-- Company and role.
-- **Judged on** – each item with a count (e.g. "Excel modelling · 4 interns").
-- **First 2 weeks** – what interns actually did, each answer with its date.
-- **Used vs Not Used** – prep items in two columns, each with "needed" / "not needed" counts.
-- **Last updated** date; if older than 12 months, a red "OLD" label.
-- Footer note: "Based on what past interns shared. Not a prediction of a PPO."
-
-## Senior Pulse form (3 questions)
-Company and role are picked/typed first (needed to file the answer), then:
-1. What were you judged on? (pick from common options + add your own, up to 5)
-2. What did you do in your first 2 weeks? (short text, max 500 chars)
-3. Which prep did you need, and which not? (list of prep items, mark each Needed / Not needed, add your own)
-
-Plain notice above the form: "Don't write names, emails, roll numbers, or anything confidential." No PPO question. Submitting creates the card if new, or updates the existing company + role card and its date.
+## Build order (mapped to the 5 stories)
+1. **Story 5 – Senior Pulse form** (first, because cards need data). Company + role, then: judged on (pick/add, up to 5), first 2 weeks tasks (short list, up to 5), prep items each marked Needed / Not needed. Empty answer = form refused, message names the question. On submit, go straight to the card showing the new answer dated today. Notice: "Don't write names, emails, roll numbers or anything confidential."
+2. **Story 1 – Judged on** – top 3 items with counts, e.g. "Project delivery – 2 of 2".
+3. **Story 2 – First 2 weeks** – all tasks from all answers (3+ when 2 answers), each with its date, no names anywhere.
+4. **Story 3 – Used vs Not Used** – two columns, "Needed" and "Not needed", each item with its count, e.g. "Excel (1)".
+5. **Story 4 – Date + OLD** – "Written <Month Year>" from the newest answer; over 12 months adds red "OLD".
+6. Home list, then footer note: "Based on what past interns shared. Not a prediction of a PPO."
 
 ## Design
-Mobile-first single column, white cards on a soft sand background, slate text, muted teal accent. Red used only for the "OLD" label. Plain English throughout.
+Mobile-first single column, white cards on soft sand background, slate text, muted teal accent. Red only for OLD. Plain English.
 
 ## Technical details
-- Enable Lovable Cloud. Tables: `cards` (company, role, normalised key unique, updated_at), `pulse_responses` (card_id, judged_on text[], first_two_weeks text, prep jsonb of {item, needed}, created_at). No identity columns.
-- Counts computed by aggregating responses per card; last updated = latest response date.
-- Public read; inserts only through a server function with zod validation (lengths, max items) and a simple block on email/roll-number-like patterns. No anon direct writes.
-- Seed 3 sample cards (one older than 12 months to show OLD), clearly marked as sample data.
-- Small tests: OLD rule (>12 months) and count aggregation.
+- One table `pulse_responses`: company, role, card_key (normalised company+role), judged_on text[], first_two_weeks text[], prep_needed text[], prep_not_needed text[], created_at. No identity columns. Cards are computed by grouping on card_key (counts = tallies, written date = newest created_at).
+- Public read (anon select). Inserts only via a server function with zod (required fields, lengths, max items) plus a block on email/roll-number-like text. No direct anon writes.
+- Seed 3 sample cards marked as sample (one older than 12 months).
+- Tests, one per story "Then": top-3 counts "x of n"; first-2-weeks aggregation; needed/not-needed counts; OLD rule and "Written Month Year" label; validation refuses empty answers and names the field.

@@ -1,23 +1,59 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { listCards } from "@/lib/cards.functions";
+import { Footer, Written } from "@/components/Written";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const cardsQuery = queryOptions({ queryKey: ["cards"], queryFn: () => listCards() });
+
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Day Zero – Fresh Intel Cards" },
+      { name: "description", content: "Know what your company will judge you on, from interns who were just there." },
+    ],
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(cardsQuery),
+  component: Home,
+  errorComponent: () => <p className="p-6 text-center">Cards didn't load. Please refresh.</p>,
+  notFoundComponent: () => <p className="p-6 text-center">Not found.</p>,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
+  const { data } = useSuspenseQuery(cardsQuery);
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="mx-auto max-w-xl px-4 py-8">
+      <p className="text-sm font-semibold uppercase tracking-wide text-primary">Day Zero</p>
+      <h1 className="mt-1 text-3xl font-bold">Know what your company will judge you on</h1>
+      <p className="mt-2 text-muted-foreground">
+        Fresh Intel Cards, written by seniors who just finished their summer internship.
+      </p>
+      <Link
+        to="/pulse"
+        className="mt-5 inline-flex rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+      >
+        Finished your SIP? Add to Senior Pulse
+      </Link>
+      <ul className="mt-8 space-y-3">
+        {data.map((c) => (
+          <li key={c.key}>
+            <Link
+              to="/card/$key"
+              params={{ key: c.key }}
+              className="block rounded-xl border bg-card p-4 shadow-xs transition hover:border-primary"
+            >
+              <div className="font-semibold">{c.company} · {c.role}</div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2">
+                <Written date={c.newest} />
+                <span className="text-sm text-muted-foreground">
+                  · {c.answers} {c.answers === 1 ? "answer" : "answers"}
+                  {c.sample && " · sample data"}
+                </span>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Footer />
+    </main>
   );
 }
