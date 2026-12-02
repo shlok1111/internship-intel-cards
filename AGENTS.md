@@ -31,5 +31,5 @@ use the editor.
 
 ## Day Zero rules
 - Cards are computed from `pulse_responses` grouped by `card_key` (normalised company|role); no separate cards table. Why: card always matches its answers and date.
-- Writes only through `submitPulse` server function (zod `pulseSchema` in src/lib/cards.ts); anon has SELECT only. Why: block identifiers and enforce limits server-side.
+- Writes only through `submitPulse` server function (zod `pulseSchema` in src/lib/cards.ts); clients have no table access; all reads and writes go through server functions using the admin client with explicit safe columns. Why: no tautology RLS policy, identifiers blocked server-side.
 - Card rules live in src/lib/cards.ts with tests in src/test/cards.test.ts. Why: each story's "Then" is a test.

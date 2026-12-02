@@ -2,10 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { notFound } from "@tanstack/react-router";
 import { z } from "zod";
 import { cardKey, pulseSchema, type PulseRow } from "./cards";
-import { publicClient } from "./supabase-public.server";
 
 export const listCards = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await publicClient()
+  const { data, error } = await (await import("@/integrations/supabase/client.server")).supabaseAdmin
     .from("pulse_responses")
     .select("card_key, company, role, is_sample, created_at")
     .order("created_at", { ascending: false })
@@ -23,9 +22,9 @@ export const listCards = createServerFn({ method: "GET" }).handler(async () => {
 export const getCard = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ key: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {
-    const { data: rows, error } = await publicClient()
+    const { data: rows, error } = await (await import("@/integrations/supabase/client.server")).supabaseAdmin
       .from("pulse_responses")
-      .select("*")
+      .select("id, card_key, company, role, judged_on, first_two_weeks, prep_needed, prep_not_needed, is_sample, created_at")
       .eq("card_key", data.key)
       .order("created_at", { ascending: false });
     if (error) throw new Error("Could not load card");
