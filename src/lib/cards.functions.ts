@@ -11,7 +11,8 @@ export const listCards = createServerFn({ method: "GET" }).handler(async () => {
     .limit(2000);
   if (error) throw new Error("Could not load cards");
   const map = new Map<string, { key: string; company: string; role: string; newest: string; answers: number; sample: boolean }>();
-  for (const r of data) {
+  for (const raw of data) {
+    const r = { ...raw, card_key: raw.card_key ?? "" };
     const e = map.get(r.card_key);
     if (e) { e.answers++; e.sample = e.sample && r.is_sample; }
     else map.set(r.card_key, { key: r.card_key, company: r.company, role: r.role, newest: r.created_at, answers: 1, sample: r.is_sample });
@@ -29,7 +30,7 @@ export const getCard = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
     if (error) throw new Error("Could not load card");
     if (!rows.length) throw notFound();
-    return rows as PulseRow[];
+    return rows.map((r) => ({ ...r, card_key: r.card_key ?? "" })) as PulseRow[];
   });
 
 export const submitPulse = createServerFn({ method: "POST" })
