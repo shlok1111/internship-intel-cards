@@ -1,8 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ListChecks,
+  Scale,
+  Target,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
 import { getCard } from "@/lib/cards.functions";
 import { dayMonthYear, firstTwoWeeks, prepSplit, topJudged } from "@/lib/cards";
-import { Footer, Written } from "@/components/Written";
+import { Footer, OldNote, SampleTag, Written, isCardOld } from "@/components/Written";
+import { SiteHeader } from "@/components/SiteHeader";
 
 const cardQuery = (key: string) =>
   queryOptions({ queryKey: ["card", key], queryFn: () => getCard({ data: { key } }) });
@@ -19,15 +30,35 @@ export const Route = createFileRoute("/card/$key")({
   notFoundComponent: () => (
     <div className="p-6 text-center">
       <p>No card for this company and role yet.</p>
-      <Link to="/" className="mt-2 inline-block text-primary underline">Back to all cards</Link>
+      <Link to="/" className="mt-2 inline-block text-primary underline">
+        Back to all cards
+      </Link>
     </div>
   ),
 });
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  icon: Icon,
+  title,
+  hint,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="rounded-xl border bg-card p-4 shadow-xs">
-      <h2 className="mb-3 font-semibold">{title}</h2>
+    <section className="rounded-2xl border bg-card p-5 shadow-xs">
+      <div className="mb-4 flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+          <Icon className="size-5" aria-hidden />
+        </span>
+        <div>
+          <h2 className="font-bold leading-tight">{title}</h2>
+          {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+        </div>
+      </div>
       {children}
     </section>
   );
@@ -37,62 +68,129 @@ function CardPage() {
   const { key } = Route.useParams();
   const { data: rows } = useSuspenseQuery(cardQuery(key));
   const head = rows[0]!;
+  const n = rows.length;
   const judged = topJudged(rows);
   const tasks = firstTwoWeeks(rows);
   const prep = prepSplit(rows);
+  const answers = `${n} ${n === 1 ? "answer" : "answers"}`;
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-8">
-      <Link to="/" className="text-sm text-primary">← All cards</Link>
-      <h1 className="mt-2 flex flex-wrap items-center gap-2 text-2xl font-bold">
-        {head.company} · {head.role}
-        {rows.every((r) => r.is_sample) && <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold tracking-wide text-muted-foreground">SAMPLE</span>}
-      </h1>
-      <div className="mt-1">
-        <Written date={head.created_at} />
-        <span className="text-sm text-muted-foreground"> · {rows.length} {rows.length === 1 ? "answer" : "answers"}</span>
-      </div>
-      <div className="mt-6 space-y-4">
-        <Section title="Judged on">
-          <ul className="space-y-2">
-            {judged.map((j) => (
-              <li key={j.label} className="flex items-center justify-between gap-3 rounded-lg bg-accent px-3 py-2">
-                <span className="min-w-0 font-medium">{j.label}</span>
-                <span className="shrink-0 text-sm text-muted-foreground">{j.count} of {rows.length}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
-        <Section title="First 2 weeks">
-          <ul className="space-y-2">
-            {tasks.map((t, i) => (
-              <li key={i} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b pb-2 last:border-0">
-                <span>{t.task}</span>
-                <span className="text-xs text-muted-foreground">{dayMonthYear(t.date)}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
-        <Section title="Used vs Not Used">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <h3 className="mb-2 text-sm font-semibold text-primary">Needed</h3>
-              <ul className="space-y-1 text-sm">
-                {prep.needed.map((p) => <li key={p.label}>{p.label} ({p.count})</li>)}
-                {!prep.needed.length && <li className="text-muted-foreground">—</li>}
-              </ul>
-            </div>
-            <div>
-              <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Not needed</h3>
-              <ul className="space-y-1 text-sm">
-                {prep.notNeeded.map((p) => <li key={p.label}>{p.label} ({p.count})</li>)}
-                {!prep.notNeeded.length && <li className="text-muted-foreground">—</li>}
-              </ul>
-            </div>
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-2xl px-4 pb-12">
+        <Link
+          to="/"
+          className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary"
+        >
+          <ArrowLeft className="size-4" aria-hidden /> All cards
+        </Link>
+
+        <header className="mt-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Fresh Intel Card
+            </span>
+            {rows.every((r) => r.is_sample) && <SampleTag />}
           </div>
-        </Section>
-      </div>
-      <Footer />
-    </main>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{head.company}</h1>
+          <p className="text-lg text-muted-foreground">{head.role}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Written date={head.created_at} />
+            <span className="text-sm text-muted-foreground">· {answers}</span>
+          </div>
+          {isCardOld(head.created_at) && <OldNote />}
+        </header>
+
+        <div className="mt-4 space-y-4">
+          <Section icon={Target} title="What they were judged on" hint={`Top 3 · from ${answers}`}>
+            <ul className="space-y-4">
+              {judged.map((j) => (
+                <li key={j.label} aria-label={j.text}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="font-semibold">{j.label}</span>
+                    <span className="shrink-0 tabular-nums text-muted-foreground">
+                      {j.count} of {n}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full bg-primary"
+                      style={{ width: `${(j.count / n) * 100}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section
+            icon={ListChecks}
+            title="Their first 2 weeks"
+            hint="What interns actually did – no names"
+          >
+            <ol className="space-y-3">
+              {tasks.map((t, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{t.task}</p>
+                    <p className="text-xs text-muted-foreground">{dayMonthYear(t.date)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Section>
+
+          <Section
+            icon={Scale}
+            title="Prep: was it worth it?"
+            hint="Used vs Not Used, as tagged by past interns"
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl bg-accent p-3">
+                <h3 className="flex items-center gap-1.5 text-sm font-bold text-primary">
+                  <CheckCircle2 className="size-4" aria-hidden /> Needed
+                </h3>
+                <ul className="mt-2 space-y-1.5 text-sm">
+                  {prep.needed.map((p) => (
+                    <li key={p.label} className="flex justify-between gap-2">
+                      <span>{p.label}</span>
+                      <span className="tabular-nums text-muted-foreground">({p.count})</span>
+                    </li>
+                  ))}
+                  {!prep.needed.length && <li className="text-muted-foreground">—</li>}
+                </ul>
+              </div>
+              <div className="rounded-xl bg-muted p-3">
+                <h3 className="flex items-center gap-1.5 text-sm font-bold text-muted-foreground">
+                  <XCircle className="size-4" aria-hidden /> Not needed
+                </h3>
+                <ul className="mt-2 space-y-1.5 text-sm">
+                  {prep.notNeeded.map((p) => (
+                    <li key={p.label} className="flex justify-between gap-2">
+                      <span>{p.label}</span>
+                      <span className="tabular-nums text-muted-foreground">({p.count})</span>
+                    </li>
+                  ))}
+                  {!prep.notNeeded.length && <li className="text-muted-foreground">—</li>}
+                </ul>
+              </div>
+            </div>
+          </Section>
+        </div>
+
+        <Link
+          to="/pulse"
+          className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-card p-4 text-sm font-semibold text-primary transition hover:bg-accent"
+        >
+          Interned at {head.company}? Add your answers
+          <ArrowRight className="size-4 shrink-0" aria-hidden />
+        </Link>
+
+        <Footer />
+      </main>
+    </>
   );
 }
