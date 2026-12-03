@@ -34,3 +34,4 @@ use the editor.
 - Answers and reports are written only through validated `submitPulse` and `submitReport` server functions; clients have no table access; server functions use the admin client with explicit safe columns. Why: anonymous participation does not expose private reports or direct data access.
 - Public card reads use `visible_pulse_answers`; card pages check pending privacy reports before returning any answer content. Why: review filtering happens before data reaches visitors, and clearing every blocking report restores the card.
 - Card rules live in src/lib/cards.ts with tests in src/test/cards.test.ts. Why: each story's "Then" is a test.
+- Home company grouping operates only on visible card summaries; missing-card and home guidance share `NoCardPrompt`. Why: grouping preserves privacy filtering and the same senior-form destination everywhere.

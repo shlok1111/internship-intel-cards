@@ -15,6 +15,7 @@ import { dayMonthYear, firstTwoWeeks, prepSplit, topJudged } from "@/lib/cards";
 import { Footer, OldNote, SampleTag, Written, isCardOld } from "@/components/Written";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ReportCard } from "@/components/ReportCard";
+import { NoCardPrompt } from "@/components/NoCardPrompt";
 
 const cardQuery = (key: string) =>
   queryOptions({ queryKey: ["card", key], queryFn: () => getCard({ data: { key } }) });
@@ -30,8 +31,8 @@ export const Route = createFileRoute("/card/$key")({
   component: CardPage,
   errorComponent: () => <p className="p-6 text-center">This card didn't load. Please refresh.</p>,
   notFoundComponent: () => (
-    <div className="p-6 text-center">
-      <p>No card for this company and role yet.</p>
+    <div className="mx-auto max-w-2xl p-6 text-center">
+      <NoCardPrompt />
       <Link to="/" className="mt-2 inline-block text-primary underline">
         Back to all cards
       </Link>

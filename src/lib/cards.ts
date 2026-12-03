@@ -22,6 +22,18 @@ export const JUDGED_CHOICES = [
 export const cardKey = (company: string, role: string) =>
   `${company.trim().toLowerCase()}|${role.trim().toLowerCase()}`;
 
+/** Group visible card summaries only, retaining newest-first company and role order. */
+export function groupCardsByCompany<T extends { company: string; newest: string }>(cards: T[]) {
+  const groups = new Map<string, { key: string; company: string; roles: T[] }>();
+  for (const card of [...cards].sort((a, b) => b.newest.localeCompare(a.newest))) {
+    const key = card.company.trim().toLowerCase();
+    const group = groups.get(key);
+    if (group) group.roles.push(card);
+    else groups.set(key, { key, company: card.company, roles: [card] });
+  }
+  return [...groups.values()];
+}
+
 const norm = (s: string) => s.trim().toLowerCase();
 
 /** Tally items across answers, keeping the first spelling seen. Sorted by count desc. */

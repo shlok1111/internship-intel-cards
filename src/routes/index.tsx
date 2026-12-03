@@ -4,6 +4,8 @@ import { ArrowRight, ListChecks, Scale, Target } from "lucide-react";
 import { listCards } from "@/lib/cards.functions";
 import { Footer, SampleTag, Written } from "@/components/Written";
 import { SiteHeader } from "@/components/SiteHeader";
+import { NoCardPrompt } from "@/components/NoCardPrompt";
+import { groupCardsByCompany } from "@/lib/cards";
 
 const cardsQuery = queryOptions({ queryKey: ["cards"], queryFn: () => listCards() });
 
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(cardsQuery),
   component: Home,
   errorComponent: () => <p className="p-6 text-center">Cards didn't load. Please refresh.</p>,
-  notFoundComponent: () => <p className="p-6 text-center">Not found.</p>,
+  notFoundComponent: () => <div className="mx-auto max-w-2xl p-6"><NoCardPrompt /></div>,
 });
 
 const ON_EVERY_CARD = [
@@ -43,6 +45,7 @@ const ON_EVERY_CARD = [
 
 function Home() {
   const { data } = useSuspenseQuery(cardsQuery);
+  const companies = groupCardsByCompany(data);
   return (
     <>
       <SiteHeader />
@@ -93,7 +96,7 @@ function Home() {
           <div className="flex items-baseline justify-between">
             <h2 className="text-xl font-extrabold tracking-tight">Cards</h2>
             <span className="text-sm text-muted-foreground">
-              {data.length} {data.length === 1 ? "company + role" : "companies + roles"}
+              {companies.length} {companies.length === 1 ? "company" : "companies"}
             </span>
           </div>
 
@@ -106,48 +109,29 @@ function Home() {
               No cards yet. Seniors add them after their internship.
             </p>
           ) : (
-            <ul className="mt-4 space-y-3">
-              {data.map((c) => (
-                <li key={c.key}>
-                  <Link
-                    to="/card/$key"
-                    params={{ key: c.key }}
-                    className="group flex items-center gap-3 rounded-2xl border bg-card p-4 shadow-xs transition hover:border-primary hover:shadow-sm"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold">{c.company}</span>
-                        <span className="text-muted-foreground">· {c.role}</span>
-                        {c.sample && <SampleTag />}
-                      </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2">
-                        <Written date={c.newest} />
-                        <span className="text-sm text-muted-foreground">
-                          · {c.answers} {c.answers === 1 ? "answer" : "answers"}
-                        </span>
-                      </div>
-                      {c.top.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {c.top.map((t) => (
-                            <span
-                              key={t}
-                              className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground"
-                            >
-                              {t}
-                            </span>
-                          ))}
+            <ul className="mt-5 space-y-6">
+              {companies.map((company) => (
+                <li key={company.key}>
+                  <h3 className="mb-2 font-bold">{company.company}</h3>
+                  <ul className="divide-y border-y">
+                    {company.roles.map((c) => <li key={c.key}>
+                      <Link to="/card/$key" params={{ key: c.key }} className="group flex min-h-14 items-center gap-3 py-3 transition hover:bg-accent">
+                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                          <span className="font-semibold">{c.role}</span>
+                          <span aria-hidden className="text-muted-foreground">·</span>
+                          <Written date={c.newest} />
+                          <span className="text-muted-foreground">· {c.answers} {c.answers === 1 ? "answer" : "answers"}</span>
+                          {c.sample && <SampleTag />}
                         </div>
-                      )}
-                    </div>
-                    <ArrowRight
-                      className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary"
-                      aria-hidden
-                    />
-                  </Link>
+                        <ArrowRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />
+                      </Link>
+                    </li>)}
+                  </ul>
                 </li>
               ))}
             </ul>
           )}
+          <div className="mt-6"><NoCardPrompt /></div>
         </section>
 
         <section className="mt-12 rounded-2xl bg-primary p-6 text-primary-foreground">
