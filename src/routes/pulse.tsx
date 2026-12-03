@@ -12,7 +12,10 @@ export const Route = createFileRoute("/pulse")({
     meta: [
       { title: "Senior Pulse – Day Zero" },
       { property: "og:title", content: "Senior Pulse – Day Zero" },
-      { property: "og:description", content: "3 questions for seniors who just finished their SIP." },
+      {
+        property: "og:description",
+        content: "3 questions for seniors who just finished their SIP.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "description", content: "3 questions for seniors who just finished their SIP." },
@@ -88,11 +91,8 @@ function Pulse() {
           <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           <span>
             <strong>Your answers are shown without your name.</strong> Don't write names, emails,
-            roll numbers, or anything confidential.
+            roll numbers, client names or numbers, or any confidential work.
           </span>
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Don't share confidential work, client names or numbers.
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>

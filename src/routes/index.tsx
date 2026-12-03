@@ -14,7 +14,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Day Zero – Fresh Intel Cards" },
       { property: "og:title", content: "Day Zero – Fresh Intel Cards" },
-      { property: "og:description", content: "Know what your company will judge you on, from interns who were just there." },
+      {
+        property: "og:description",
+        content: "Know what your company will judge you on, from interns who were just there.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       {
@@ -26,7 +29,11 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(cardsQuery),
   component: Home,
   errorComponent: () => <p className="p-6 text-center">Cards didn't load. Please refresh.</p>,
-  notFoundComponent: () => <div className="mx-auto max-w-2xl p-6"><NoCardPrompt /></div>,
+  notFoundComponent: () => (
+    <div className="mx-auto max-w-2xl p-6">
+      <NoCardPrompt />
+    </div>
+  ),
 });
 
 const ON_EVERY_CARD = [
@@ -114,24 +121,52 @@ function Home() {
                 <li key={company.key}>
                   <h3 className="mb-2 font-bold">{company.company}</h3>
                   <ul className="divide-y border-y">
-                    {company.roles.map((c) => <li key={c.key}>
-                      <Link to="/card/$key" params={{ key: c.key }} className="group flex min-h-14 items-center gap-3 py-3 transition hover:bg-accent">
-                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                          <span className="font-semibold">{c.role}</span>
-                          <span aria-hidden className="text-muted-foreground">·</span>
-                          <Written date={c.newest} />
-                          <span className="text-muted-foreground">· {c.answers} {c.answers === 1 ? "answer" : "answers"}</span>
-                          {c.sample && <SampleTag />}
-                        </div>
-                        <ArrowRight className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />
-                      </Link>
-                    </li>)}
+                    {company.roles.map((c) => (
+                      <li key={c.key}>
+                        <Link
+                          to="/card/$key"
+                          params={{ key: c.key }}
+                          className="group flex min-h-14 items-center gap-3 py-3 transition hover:bg-accent"
+                        >
+                          <div className="min-w-0 flex-1 text-sm">
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold">{c.role}</span>
+                              {c.sample && <SampleTag />}
+                            </div>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2">
+                              <Written date={c.newest} />
+                              <span className="text-muted-foreground">
+                                · {c.answers} {c.answers === 1 ? "answer" : "answers"}
+                              </span>
+                            </div>
+                            {c.top.length > 0 && (
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {c.top.map((t) => (
+                                  <span
+                                    key={t}
+                                    className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground"
+                                  >
+                                    {t}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <ArrowRight
+                            className="size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary"
+                            aria-hidden
+                          />
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
                 </li>
               ))}
             </ul>
           )}
-          <div className="mt-6"><NoCardPrompt /></div>
+          <div className="mt-6">
+            <NoCardPrompt />
+          </div>
         </section>
 
         <section className="mt-12 rounded-2xl bg-primary p-6 text-primary-foreground">
