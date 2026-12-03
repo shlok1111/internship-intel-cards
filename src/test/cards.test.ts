@@ -50,11 +50,16 @@ describe("Fresh Intel Card rules", () => {
     expect(pulseSchema.safeParse({ ...validPulse, ppo: "maybe" }).success).toBe(false);
   });
   it("PPO totals count only Yes and No", () => {
-    expect(publicCardAnswers(["yes", "yes", "no", "unsaid"].map((ppo) => ({ ...row({}), ppo }))).ppoCounts).toEqual({ yes: 2, no: 1 });
+    const responses = ["yes", "yes", "no", "unsaid", "unsaid", null];
+    expect(publicCardAnswers(responses.map((ppo) => ({ ...row({}), ppo }))).ppoCounts).toEqual({ yes: 2, no: 1 });
   });
-  it("PPO totals are hidden when both counts are zero", () => {
-    expect(publicCardAnswers([{ ...row({}), ppo: "unsaid" }]).ppoCounts).toBeNull();
-    expect(publicCardAnswers([]).ppoCounts).toBeNull();
+  it.each([
+    { label: "no answers", responses: [] },
+    { label: "three Prefer not to say answers", responses: ["unsaid", "unsaid", "unsaid"] },
+    { label: "three unanswered PPO questions", responses: [null, null, null] },
+    { label: "mixed omitted and Prefer not to say answers", responses: ["unsaid", null, "unsaid"] },
+  ])("PPO totals are hidden when both counts are zero: $label", ({ responses }) => {
+    expect(publicCardAnswers(responses.map((ppo) => ({ ...row({}), ppo }))).ppoCounts).toBeNull();
   });
   it("PPO totals stay hidden on cards with fewer than 3 answers", () => {
     expect(publicCardAnswers([{ ...row({}), ppo: "no" }]).ppoCounts).toBeNull();
@@ -64,7 +69,16 @@ describe("Fresh Intel Card rules", () => {
     expect(topJudged([row({ judged_on: ["Communication"] })])[0]!.text).toBe("Communication – 1 of 1 intern");
   });
   it("public answers never expose individual PPO outcomes", () => {
-    const answer = row({ id: "answer-one", first_two_weeks: ["Prepared a report"] });
-    expect(publicCardAnswers([{ ...answer, ppo: "yes" }]).rows).toEqual([answer]);
+    const answers = [
+      row({ id: "answer-yes", first_two_weeks: ["Prepared a report"] }),
+      row({ id: "answer-no", first_two_weeks: ["Cleaned a data sheet"] }),
+      row({ id: "answer-unsaid", first_two_weeks: ["Joined team stand-ups"] }),
+      row({ id: "answer-null", first_two_weeks: ["Got access to tools"] }),
+    ];
+    const outcomes = ["yes", "no", "unsaid", null];
+    const result = publicCardAnswers(answers.map((answer, index) => ({ ...answer, ppo: outcomes[index] ?? null })));
+    expect(result.ppoCounts).toEqual({ yes: 1, no: 1 });
+    expect(result.rows).toEqual(answers);
+    for (const answer of result.rows) expect(answer).not.toHaveProperty("ppo");
   });
 });
