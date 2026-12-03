@@ -162,7 +162,7 @@ function CardPage() {
                       <div className="flex items-baseline justify-between gap-3 text-sm">
                         <span className="font-semibold">{j.label}</span>
                         <span className="shrink-0 tabular-nums text-muted-foreground">
-                          {j.count} of {n} interns
+                          {j.count} of {n} {n === 1 ? "intern" : "interns"}
                         </span>
                       </div>
                       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">

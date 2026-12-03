@@ -56,6 +56,13 @@ describe("Fresh Intel Card rules", () => {
     expect(publicCardAnswers([{ ...row({}), ppo: "unsaid" }]).ppoCounts).toBeNull();
     expect(publicCardAnswers([]).ppoCounts).toBeNull();
   });
+  it("PPO totals stay hidden on cards with fewer than 3 answers", () => {
+    expect(publicCardAnswers([{ ...row({}), ppo: "no" }]).ppoCounts).toBeNull();
+    expect(publicCardAnswers(["yes", "no"].map((ppo) => ({ ...row({}), ppo }))).ppoCounts).toBeNull();
+  });
+  it("counts read '1 of 1 intern' on a one-answer card", () => {
+    expect(topJudged([row({ judged_on: ["Communication"] })])[0]!.text).toBe("Communication – 1 of 1 intern");
+  });
   it("public answers never expose individual PPO outcomes", () => {
     const answer = row({ id: "answer-one", first_two_weeks: ["Prepared a report"] });
     expect(publicCardAnswers([{ ...answer, ppo: "yes" }]).rows).toEqual([answer]);

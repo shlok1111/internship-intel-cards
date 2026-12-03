@@ -233,13 +233,21 @@ function Pulse() {
 
           <fieldset className={box}>
             <legend className="sr-only">Did you get a PPO?</legend>
-            <p className="font-bold">Did you get a PPO?</p>
+            <p className="font-bold">
+              Did you get a PPO?{" "}
+              <span className="font-normal text-muted-foreground">(optional)</span>
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Shown only as a total on cards with 3 or more answers – never next to your answers.
+            </p>
             <div className="mt-3 flex flex-wrap gap-4">
-              {([
-                ["yes", "Yes"],
-                ["no", "No"],
-                ["unsaid", "Prefer not to say"],
-              ] as const).map(([value, label]) => (
+              {(
+                [
+                  ["yes", "Yes"],
+                  ["no", "No"],
+                  ["unsaid", "Prefer not to say"],
+                ] as const
+              ).map(([value, label]) => (
                 <label key={value} className="flex items-center gap-2 text-sm">
                   <input
                     type="radio"

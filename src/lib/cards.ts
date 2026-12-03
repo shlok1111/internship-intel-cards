@@ -58,16 +58,20 @@ export function topJudged(rows: PulseRow[]) {
   const total = rows.length;
   return tally(rows.map((r) => r.judged_on))
     .slice(0, 3)
-    .map((t) => ({ ...t, text: `${t.label} – ${t.count} of ${total} interns` }));
+    .map((t) => ({ ...t, text: `${t.label} – ${t.count} of ${total} ${total === 1 ? "intern" : "interns"}` }));
 }
+
+/** PPO totals only appear once a card has this many answers, so no single intern's outcome can be read off a small card. */
+export const MIN_ANSWERS_FOR_PPO_TOTALS = 3;
 
 /** Strip individual PPO outcomes before returning card answers to visitors. */
 export function publicCardAnswers(rows: (PulseRow & { ppo: string | null })[]) {
   const yes = rows.filter((r) => r.ppo === "yes").length;
   const no = rows.filter((r) => r.ppo === "no").length;
+  const enough = rows.length >= MIN_ANSWERS_FOR_PPO_TOTALS;
   return {
     rows: rows.map(({ ppo: _ppo, ...answer }) => answer),
-    ppoCounts: yes + no > 0 ? { yes, no } : null,
+    ppoCounts: enough && yes + no > 0 ? { yes, no } : null,
   };
 }
 
