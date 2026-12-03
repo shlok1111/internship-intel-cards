@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { notFound } from "@tanstack/react-router";
 import { z } from "zod";
-import { cardKey, pulseSchema, reportSchema, reportBlocksCard, PRIVACY_REPORT_REASONS, tally, type PulseRow } from "./cards";
+import { cardKey, pulseSchema, reportSchema, reportBlocksCard, PRIVACY_REPORT_REASONS, tally, publicCardAnswers, type PulseRow } from "./cards";
 
 export const listCards = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await (
@@ -64,18 +64,19 @@ export const getCard = createServerFn({ method: "GET" })
       .in("reason", [...PRIVACY_REPORT_REASONS])
       .limit(1);
     if (reportError) throw new Error("Could not load card");
-    if (reports.some(reportBlocksCard)) return { underReview: true as const, rows: [] };
+    if (reports.some(reportBlocksCard)) return { underReview: true as const, rows: [], ppoCounts: null };
     const { data: rows, error } = await supabaseAdmin
       .from("visible_pulse_answers")
       .select(
-        "id, card_key, company, role, judged_on, first_two_weeks, prep_needed, prep_not_needed, is_sample, created_at",
+        "id, card_key, company, role, judged_on, first_two_weeks, prep_needed, prep_not_needed, is_sample, created_at, ppo",
       )
       .eq("card_key", data.key)
       .order("created_at", { ascending: false })
       .limit(2000);
     if (error) throw new Error("Could not load card");
     if (!rows.length) throw notFound();
-    return { underReview: false as const, rows: rows.map((r) => ({ ...r, card_key: r.card_key ?? "" })) as PulseRow[] };
+    const answers = rows.map((r) => ({ ...r, card_key: r.card_key ?? "" })) as (PulseRow & { ppo: string | null })[];
+    return { underReview: false as const, ...publicCardAnswers(answers) };
   });
 
 export const submitReport = createServerFn({ method: "POST" })
@@ -110,6 +111,7 @@ export const submitPulse = createServerFn({ method: "POST" })
       first_two_weeks: data.first_two_weeks,
       prep_needed: data.prep_needed,
       prep_not_needed: data.prep_not_needed,
+      ppo: data.ppo,
     });
     if (error) throw new Error("Could not save your answer");
     return { key };

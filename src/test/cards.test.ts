@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstTwoWeeks, prepSplit, pulseError, topJudged, writtenLabel, type PulseInput, type PulseRow } from "@/lib/cards";
+import { firstTwoWeeks, prepSplit, pulseError, pulseSchema, publicCardAnswers, topJudged, writtenLabel, type PulseInput, type PulseRow } from "@/lib/cards";
 
 const row = (p: Partial<PulseRow>): PulseRow => ({
   id: "x", card_key: "a|b", company: "A", role: "B", judged_on: [], first_two_weeks: [],
@@ -14,8 +14,7 @@ describe("Fresh Intel Card rules", () => {
     ];
     const t = topJudged(rows);
     expect(t).toHaveLength(3);
-    expect(t.map((x) => x.text)).toContain("Project delivery – 2 of 2");
-    expect(t.map((x) => x.text)).toContain("Excel – 2 of 2");
+    expect(t.map((x) => x.count)).toEqual([2, 2, 1]);
   });
   it("story 2: first 2 weeks lists tasks from all answers", () => {
     const tasks = firstTwoWeeks([row({ first_two_weeks: ["A", "B"] }), row({ first_two_weeks: ["C"] })]);
@@ -41,5 +40,24 @@ describe("Fresh Intel Card rules", () => {
     expect(pulseError({ ...base, first_two_weeks: ["mail me at a@b.com"] })).toMatch(/emails/);
     expect(pulseError({ ...base, first_two_weeks: ["a", "b", "c", "d"] })).toMatch(/up to 3/);
     expect(pulseError({ ...base, judged_on: ["Charm" as "Other"] })).not.toBeNull();
+  });
+  const validPulse = { company: "A", role: "B", judged_on: ["Communication"], first_two_weeks: ["Prepared a report"], prep_needed: ["Excel"], prep_not_needed: [] };
+  it("optional PPO defaults to unsaid", () => {
+    expect(pulseSchema.parse(validPulse).ppo).toBe("unsaid");
+  });
+  it("PPO accepts only yes, no, or unsaid", () => {
+    for (const ppo of ["yes", "no", "unsaid"]) expect(pulseSchema.parse({ ...validPulse, ppo }).ppo).toBe(ppo);
+    expect(pulseSchema.safeParse({ ...validPulse, ppo: "maybe" }).success).toBe(false);
+  });
+  it("PPO totals count only Yes and No", () => {
+    expect(publicCardAnswers(["yes", "yes", "no", "unsaid"].map((ppo) => ({ ...row({}), ppo }))).ppoCounts).toEqual({ yes: 2, no: 1 });
+  });
+  it("PPO totals are hidden when both counts are zero", () => {
+    expect(publicCardAnswers([{ ...row({}), ppo: "unsaid" }]).ppoCounts).toBeNull();
+    expect(publicCardAnswers([]).ppoCounts).toBeNull();
+  });
+  it("public answers never expose individual PPO outcomes", () => {
+    const answer = row({ id: "answer-one", first_two_weeks: ["Prepared a report"] });
+    expect(publicCardAnswers([{ ...answer, ppo: "yes" }]).rows).toEqual([answer]);
   });
 });

@@ -53,12 +53,22 @@ export function tally(lists: string[][]): { label: string; count: number }[] {
   return [...map.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
 
-/** Story 1: top 3 judged-on items, e.g. "Project delivery – 2 of 2". */
+/** Story 1: top 3 judged-on items with intern counts. */
 export function topJudged(rows: PulseRow[]) {
   const total = rows.length;
   return tally(rows.map((r) => r.judged_on))
     .slice(0, 3)
-    .map((t) => ({ ...t, text: `${t.label} – ${t.count} of ${total}` }));
+    .map((t) => ({ ...t, text: `${t.label} – ${t.count} of ${total} interns` }));
+}
+
+/** Strip individual PPO outcomes before returning card answers to visitors. */
+export function publicCardAnswers(rows: (PulseRow & { ppo: string | null })[]) {
+  const yes = rows.filter((r) => r.ppo === "yes").length;
+  const no = rows.filter((r) => r.ppo === "no").length;
+  return {
+    rows: rows.map(({ ppo: _ppo, ...answer }) => answer),
+    ppoCounts: yes + no > 0 ? { yes, no } : null,
+  };
 }
 
 /** Story 2: every first-2-weeks task with the date of its answer, newest first. */
@@ -121,6 +131,7 @@ export const pulseSchema = z
     first_two_weeks: list("Question 2 (What did you do in your first 2 weeks?)", 3),
     prep_needed: z.array(z.string().trim().max(120)).transform((a) => a.filter(Boolean)).pipe(z.array(safeText(120)).max(10)),
     prep_not_needed: z.array(z.string().trim().max(120)).transform((a) => a.filter(Boolean)).pipe(z.array(safeText(120)).max(10)),
+    ppo: z.enum(["yes", "no", "unsaid"]).default("unsaid"),
   })
   .superRefine((v, ctx) => {
     if (v.prep_needed.length + v.prep_not_needed.length === 0)

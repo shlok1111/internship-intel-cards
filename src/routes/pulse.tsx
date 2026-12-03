@@ -36,6 +36,7 @@ function Pulse() {
   const [tasks, setTasks] = useState(["", "", ""]);
   const [prep, setPrep] = useState<Record<string, "needed" | "not" | undefined>>({});
   const [customPrep, setCustomPrep] = useState("");
+  const [ppo, setPpo] = useState<"yes" | "no" | "unsaid">("unsaid");
   const [err, setErr] = useState<string | null>(null);
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -63,6 +64,7 @@ function Pulse() {
       first_two_weeks: tasks,
       prep_needed: Object.keys(prep).filter((k) => prep[k] === "needed"),
       prep_not_needed: Object.keys(prep).filter((k) => prep[k] === "not"),
+      ppo,
     };
     const problem = pulseError(payload);
     setErr(problem);
@@ -226,6 +228,30 @@ function Pulse() {
               >
                 <Plus className="size-4" aria-hidden /> Add
               </button>
+            </div>
+          </fieldset>
+
+          <fieldset className={box}>
+            <legend className="sr-only">Did you get a PPO?</legend>
+            <p className="font-bold">Did you get a PPO?</p>
+            <div className="mt-3 flex flex-wrap gap-4">
+              {([
+                ["yes", "Yes"],
+                ["no", "No"],
+                ["unsaid", "Prefer not to say"],
+              ] as const).map(([value, label]) => (
+                <label key={value} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="ppo"
+                    value={value}
+                    checked={ppo === value}
+                    onChange={() => setPpo(value)}
+                    className="size-4 accent-primary"
+                  />
+                  {label}
+                </label>
+              ))}
             </div>
           </fieldset>
 

@@ -51,6 +51,7 @@ export type Database = {
           id: string
           is_sample: boolean
           judged_on: string[]
+          ppo: string
           prep_needed: string[]
           prep_not_needed: string[]
           role: string
@@ -64,6 +65,7 @@ export type Database = {
           id?: string
           is_sample?: boolean
           judged_on?: string[]
+          ppo?: string
           prep_needed?: string[]
           prep_not_needed?: string[]
           role: string
@@ -76,6 +78,7 @@ export type Database = {
           id?: string
           is_sample?: boolean
           judged_on?: string[]
+          ppo?: string
           prep_needed?: string[]
           prep_not_needed?: string[]
           role?: string
@@ -133,6 +136,7 @@ export type Database = {
           id: string | null
           is_sample: boolean | null
           judged_on: string[] | null
+          ppo: string | null
           prep_needed: string[] | null
           prep_not_needed: string[] | null
           role: string | null
@@ -146,6 +150,7 @@ export type Database = {
           id?: string | null
           is_sample?: boolean | null
           judged_on?: string[] | null
+          ppo?: string | null
           prep_needed?: string[] | null
           prep_not_needed?: string[] | null
           role?: string | null
@@ -158,6 +163,7 @@ export type Database = {
           id?: string | null
           is_sample?: boolean | null
           judged_on?: string[] | null
+          ppo?: string | null
           prep_needed?: string[] | null
           prep_not_needed?: string[] | null
           role?: string | null

@@ -137,6 +137,11 @@ function CardPage() {
                 </span>
                 <Written date={head.created_at} />
               </div>
+              {data.ppoCounts && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  From: {data.ppoCounts.yes} who got a PPO · {data.ppoCounts.no} who didn't
+                </p>
+              )}
               {n === 1 && (
                 <p className="mt-2 text-sm text-muted-foreground">
                   Only 1 intern so far – one person's view, not the company's rule.
@@ -157,7 +162,7 @@ function CardPage() {
                       <div className="flex items-baseline justify-between gap-3 text-sm">
                         <span className="font-semibold">{j.label}</span>
                         <span className="shrink-0 tabular-nums text-muted-foreground">
-                          {j.count} of {n}
+                          {j.count} of {n} interns
                         </span>
                       </div>
                       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
