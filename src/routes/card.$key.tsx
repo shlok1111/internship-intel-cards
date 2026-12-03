@@ -73,6 +73,7 @@ function CardPage() {
   const tasks = firstTwoWeeks(rows);
   const prep = prepSplit(rows);
   const answers = `${n} ${n === 1 ? "answer" : "answers"}`;
+  const basedOn = n === 1 ? "Based on 1 intern's answers" : `Based on ${n} interns' answers`;
 
   return (
     <>
@@ -95,9 +96,17 @@ function CardPage() {
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{head.company}</h1>
           <p className="text-lg text-muted-foreground">{head.role}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-sm text-muted-foreground">{basedOn}</span>
+            <span aria-hidden className="text-sm text-muted-foreground">
+              ·
+            </span>
             <Written date={head.created_at} />
-            <span className="text-sm text-muted-foreground">· {answers}</span>
           </div>
+          {n === 1 && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Only 1 intern so far – one person's view, not the company's rule.
+            </p>
+          )}
           {isCardOld(head.created_at) && <OldNote />}
         </header>
 

@@ -87,6 +87,9 @@ function Pulse() {
             roll numbers, or anything confidential.
           </span>
         </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Don't share confidential work, client names or numbers.
+        </p>
 
         <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
           <fieldset className={box}>

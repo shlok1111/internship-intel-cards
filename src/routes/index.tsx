@@ -93,6 +93,10 @@ function Home() {
             </span>
           </div>
 
+          <p className="mt-2 text-sm text-muted-foreground">
+            Cards come from seniors who chose to share – not every company is here yet.
+          </p>
+
           {data.length === 0 ? (
             <p className="mt-4 rounded-2xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">
               No cards yet. Seniors add them after their internship.
