@@ -1,13 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { notFound } from "@tanstack/react-router";
 import { z } from "zod";
-import { cardKey, pulseSchema, tally, type PulseRow } from "./cards";
+import { cardKey, pulseSchema, reportSchema, reportBlocksCard, PRIVACY_REPORT_REASONS, tally, type PulseRow } from "./cards";
 
 export const listCards = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await (
     await import("@/integrations/supabase/client.server")
   ).supabaseAdmin
-    .from("pulse_answers")
+    .from("visible_pulse_answers")
     .select("card_key, company, role, judged_on, is_sample, created_at")
     .order("created_at", { ascending: false })
     .limit(2000);
@@ -25,7 +25,8 @@ export const listCards = createServerFn({ method: "GET" }).handler(async () => {
     }
   >();
   for (const raw of data) {
-    const r = { ...raw, card_key: raw.card_key ?? "" };
+    if (!raw.card_key || !raw.company || !raw.role || !raw.created_at) continue;
+    const r = { ...raw, card_key: raw.card_key, company: raw.company, role: raw.role, created_at: raw.created_at, is_sample: raw.is_sample ?? false };
     const e = map.get(r.card_key);
     if (e) {
       e.answers++;
@@ -54,18 +55,41 @@ export const listCards = createServerFn({ method: "GET" }).handler(async () => {
 export const getCard = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ key: z.string().min(1).max(200) }).parse(d))
   .handler(async ({ data }) => {
-    const { data: rows, error } = await (
-      await import("@/integrations/supabase/client.server")
-    ).supabaseAdmin
-      .from("pulse_answers")
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: reports, error: reportError } = await supabaseAdmin
+      .from("card_reports")
+      .select("reason, reviewed")
+      .eq("card_key", data.key)
+      .eq("reviewed", false)
+      .in("reason", [...PRIVACY_REPORT_REASONS])
+      .limit(1);
+    if (reportError) throw new Error("Could not load card");
+    if (reports.some(reportBlocksCard)) return { underReview: true as const, rows: [] };
+    const { data: rows, error } = await supabaseAdmin
+      .from("visible_pulse_answers")
       .select(
         "id, card_key, company, role, judged_on, first_two_weeks, prep_needed, prep_not_needed, is_sample, created_at",
       )
       .eq("card_key", data.key)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .limit(2000);
     if (error) throw new Error("Could not load card");
     if (!rows.length) throw notFound();
-    return rows.map((r) => ({ ...r, card_key: r.card_key ?? "" })) as PulseRow[];
+    return { underReview: false as const, rows: rows.map((r) => ({ ...r, card_key: r.card_key ?? "" })) as PulseRow[] };
+  });
+
+export const submitReport = createServerFn({ method: "POST" })
+  .inputValidator((d) => reportSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing, error: lookupError } = await supabaseAdmin
+      .from("pulse_answers").select("id").eq("card_key", data.card_key).limit(1);
+    if (lookupError || !existing?.length) throw new Error("Could not report this card");
+    const { error } = await supabaseAdmin.from("card_reports").insert({
+      card_key: data.card_key, reason: data.reason, note: data.note || null,
+    });
+    if (error) throw new Error("Could not send report");
+    return { ok: true };
   });
 
 export const submitPulse = createServerFn({ method: "POST" })

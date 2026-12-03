@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      card_reports: {
+        Row: {
+          card_key: string
+          created_at: string
+          id: string
+          note: string | null
+          reason: string
+          reviewed: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          card_key: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          reason: string
+          reviewed?: boolean
+        }
+        Update: {
+          card_key?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          reason?: string
+          reviewed?: boolean
+        }
+        Relationships: []
+      }
       pulse_answers: {
         Row: {
           card_key: string | null
@@ -96,7 +124,46 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      visible_pulse_answers: {
+        Row: {
+          card_key: string | null
+          company: string | null
+          created_at: string | null
+          first_two_weeks: string[] | null
+          id: string | null
+          is_sample: boolean | null
+          judged_on: string[] | null
+          prep_needed: string[] | null
+          prep_not_needed: string[] | null
+          role: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          card_key?: string | null
+          company?: string | null
+          created_at?: string | null
+          first_two_weeks?: string[] | null
+          id?: string | null
+          is_sample?: boolean | null
+          judged_on?: string[] | null
+          prep_needed?: string[] | null
+          prep_not_needed?: string[] | null
+          role?: string | null
+        }
+        Update: {
+          card_key?: string | null
+          company?: string | null
+          created_at?: string | null
+          first_two_weeks?: string[] | null
+          id?: string | null
+          is_sample?: boolean | null
+          judged_on?: string[] | null
+          prep_needed?: string[] | null
+          prep_not_needed?: string[] | null
+          role?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never

@@ -1,0 +1,1 @@
+REVOKE ALL ON public.card_reports FROM anon, authenticated;

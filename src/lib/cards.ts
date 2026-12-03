@@ -117,11 +117,25 @@ export const pulseSchema = z
 
 export type PulseInput = z.input<typeof pulseSchema>;
 
+export const REPORT_REASONS = ["Wrong or outdated", "Names a person", "Confidential work", "Other"] as const;
+export const PRIVACY_REPORT_REASONS = ["Names a person", "Confidential work"] as const;
+
+export const reportSchema = z.object({
+  card_key: z.string().trim().min(1).max(200),
+  reason: z.enum(REPORT_REASONS),
+  note: z.string().max(200).trim().refine((s) => !banned.test(s), "Please remove emails, roll numbers or phone numbers.").optional(),
+});
+
+export function reportBlocksCard(report: { reason: string; reviewed: boolean }) {
+  return !report.reviewed && PRIVACY_REPORT_REASONS.some((reason) => reason === report.reason);
+}
+
 /** Returns a plain message naming the first problem, or null if valid. */
 export function pulseError(input: PulseInput): string | null {
   const r = pulseSchema.safeParse(input);
   if (r.success) return null;
-  const i = r.error.issues[0]!;
+  const i = r.error.issues[0];
+  if (!i) return "Please check your answers.";
   const p = String(i.path[0] ?? "");
   if (p === "company") return i.code === "too_small" ? "Company is empty." : `Company: ${i.message}`;
   if (p === "role") return i.code === "too_small" ? "Role is empty." : `Role: ${i.message}`;

@@ -11,6 +11,10 @@ export const Route = createFileRoute("/pulse")({
   head: () => ({
     meta: [
       { title: "Senior Pulse – Day Zero" },
+      { property: "og:title", content: "Senior Pulse – Day Zero" },
+      { property: "og:description", content: "3 questions for seniors who just finished their SIP." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "description", content: "3 questions for seniors who just finished their SIP." },
     ],
   }),

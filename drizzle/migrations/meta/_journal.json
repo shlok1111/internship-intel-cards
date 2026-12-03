@@ -22,6 +22,20 @@
       "when": 1796211872538,
       "tag": "0002_create_pulse_answers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796291716589,
+      "tag": "0003_add_private_card_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796291849389,
+      "tag": "0004_restrict_card_report_client_privileges",
+      "breakpoints": true
     }
   ]
 }

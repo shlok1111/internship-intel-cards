@@ -11,6 +11,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Day Zero – Fresh Intel Cards" },
+      { property: "og:title", content: "Day Zero – Fresh Intel Cards" },
+      { property: "og:description", content: "Know what your company will judge you on, from interns who were just there." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content: "Know what your company will judge you on, from interns who were just there.",

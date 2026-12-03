@@ -14,17 +14,19 @@ import { getCard } from "@/lib/cards.functions";
 import { dayMonthYear, firstTwoWeeks, prepSplit, topJudged } from "@/lib/cards";
 import { Footer, OldNote, SampleTag, Written, isCardOld } from "@/components/Written";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ReportCard } from "@/components/ReportCard";
 
 const cardQuery = (key: string) =>
   queryOptions({ queryKey: ["card", key], queryFn: () => getCard({ data: { key } }) });
 
 export const Route = createFileRoute("/card/$key")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(cardQuery(params.key)),
-  head: ({ loaderData }) => ({
-    meta: loaderData?.[0]
-      ? [{ title: `${loaderData[0].company} · ${loaderData[0].role} – Day Zero` }]
-      : [{ title: "Card – Day Zero" }, { name: "robots", content: "noindex" }],
-  }),
+  head: ({ loaderData }) => {
+    const first = loaderData?.rows[0];
+    const title = first ? `${first.company} · ${first.role} – Day Zero` : "Card under review – Day Zero";
+    const description = loaderData?.underReview ? "This card is under review." : "Past interns' judged-on counts, first two weeks, and preparation for this company and role.";
+    return { meta: [{ title }, { name: "description", content: description }, { property: "og:title", content: title }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, ...(!first ? [{ name: "robots", content: "noindex" }] : [])] };
+  },
   component: CardPage,
   errorComponent: () => <p className="p-6 text-center">This card didn't load. Please refresh.</p>,
   notFoundComponent: () => (
@@ -66,8 +68,9 @@ function Section({
 
 function CardPage() {
   const { key } = Route.useParams();
-  const { data: rows } = useSuspenseQuery(cardQuery(key));
-  const head = rows[0]!;
+  const { data } = useSuspenseQuery(cardQuery(key));
+  const rows = data.rows;
+  const head = rows[0];
   const n = rows.length;
   const judged = topJudged(rows);
   const tasks = firstTwoWeeks(rows);
@@ -86,6 +89,8 @@ function CardPage() {
           <ArrowLeft className="size-4" aria-hidden /> All cards
         </Link>
 
+        {data.underReview && <h1 className="mt-6 text-xl font-bold">This card is under review</h1>}
+        {head && <>
         <header className="mt-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-primary">
@@ -197,8 +202,10 @@ function CardPage() {
           Interned at {head.company}? Add your answers
           <ArrowRight className="size-4 shrink-0" aria-hidden />
         </Link>
+        </>}
 
         <Footer />
+        <ReportCard key={key} cardKey={key} />
       </main>
     </>
   );
